@@ -2,43 +2,32 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches:
-      - main
+    branches: [ "main" ]
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+    - name: Checkout repository
+      uses: actions/checkout@v3
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v2
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v2
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+    - name: Build and push API image
+      uses: docker/build-push-action@v4
+      with:
+        context: ./api
+        push: true
+        tags: ayaukau/cloud-native-api:latest
 
-      - name: Build and push API image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/cloud-native-api:latest ./api
-          docker push ${{ secrets.DOCKER_USERNAME }}/cloud-native-api:latest
-
-      - name: Build and push Web image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/cloud-native-web:latest ./web
-          docker push ${{ secrets.DOCKER_USERNAME }}/cloud-native-web:latest
-
-      - name: Deploy to Kubernetes
-        uses: azure/k8s-deploy@v4
-        with:
-          kubeconfig: ${{ secrets.KUBECONFIG }}
-          manifests: |
-            ./k8s/api-deployment.yaml
-            ./k8s/web-deployment.yaml
-            ./k8s/api-service.yaml
-            ./k8s/web-service.yaml
-            ./k8s/ingress.yaml
+    - name: Build and push WEB image
+      uses: docker/build-push-action@v4
+      with:
+        context: ./web
+        push: true
+        tags: ayaukau/cloud-native-web:latest
