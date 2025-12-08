@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloud-native-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloud-native-web
+  template:
+    metadata:
+      labels:
+        app: cloud-native-web
+    spec:
+      containers:
+      - name: web
+        image: your-docker-repo/cloud-native-web:latest
+        ports:
+        - containerPort: 80
